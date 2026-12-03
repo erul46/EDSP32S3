@@ -11,30 +11,59 @@
   <img src="https://img.shields.io/badge/App-Offline%20PWA-ffc94a?style=for-the-badge" alt="Offline PWA">
 </p>
 
-<p align="center">
-  <img src="/screenshot/peQ.jpg" width="250" alt="PEQ">
-  &nbsp;&nbsp;
-  <img src="/screenshot/crossover.jpg" width="250" alt="Crossover 4-Channel">
-  &nbsp;&nbsp;
-  <img src="/screenshot/mix.jpg" width="250" alt="Mixer">
-</p>
+---
 
+🖥️ Dashboard Preview
 
-<p align="center">
-  <img src="/screenshot/rta.jpg" width="250" alt="RTA">
-  &nbsp;&nbsp;
-  <img src="/screenshot/matrix.jpg" width="250" alt="matrix 4ch">
-  &nbsp;&nbsp;
-  <img src="/screenshot/thema.jpg" width="250" alt="custom thema">
-</p>
-<p align="center">
-  <img src="/screenshot/limiter.jpg" width="250" alt="limiter">
-  <img src="/screenshot/radio.jpg" width="250" alt="radio">
-</p>
+Explore the ELKASARI DSP S3 interface and its main features.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="screenshot/peQ.jpg" width="100%" alt="Parametric EQ"><br>
+      <b>Parametric EQ</b>
+    </td>
+    <td align="center" width="33%">
+      <img src="screenshot/crossover.jpg" width="100%" alt="4-Channel Crossover"><br>
+      <b>4-Channel Crossover</b>
+    </td>
+    <td align="center" width="33%">
+      <img src="screenshot/mix.jpg" width="100%" alt="Audio Mixer"><br>
+      <b>Audio Mixer</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="screenshot/rta.jpg" width="100%" alt="Real Time Analyzer"><br>
+      <b>Real Time Analyzer</b>
+    </td>
+    <td align="center">
+      <img src="screenshot/matrix.jpg" width="100%" alt="4-Channel Matrix"><br>
+      <b>4-Channel Matrix</b>
+    </td>
+    <td align="center">
+      <img src="screenshot/thema.jpg" width="100%" alt="Custom Themes"><br>
+      <b>Custom Themes</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="screenshot/limiter.jpg" width="100%" alt="Limiter"><br>
+      <b>Limiter</b>
+    </td>
+    <td align="center">
+      <img src="screenshot/radio.jpg" width="100%" alt="Internet Radio"><br>
+      <b>Internet Radio</b>
+    </td>
+    <td align="center">
+      <i>More features coming soon</i>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## ✨ Mengapa Memilih ELKASARI DSP S3?
+## ✨ Mengapa ELKASARI DSP S3?
 
 Tidak perlu laptop berat atau kabel USB panjang untuk *tuning* suara di lapangan, dan tidak perlu install APK dari luar Play Store. Cukup nyalakan Bluetooth di HP Android/PC, buka dashboard web **ELKASARI DSP S3**, dan seluruh proses *tuning* DLMS berjalan **real-time** melalui **Web Bluetooth (BLE)**—bahkan saat di lokasi panggung tanpa sinyal internet sekalipun (mendukung **Offline PWA**).
 
@@ -100,17 +129,39 @@ Project ini menggunakan board **ESP32-S3** dengan arsitektur *Shared I2S Clock* 
 | **Rotary Encoder** | Kontrol Lokal | `CLK = GPIO 5` \| `DT = GPIO 6` \| `SW = GPIO 7` |
 | **Tombol Fisik** | Back & Mute | `BACK = GPIO 1` \| `MUTE = GPIO 2` |
 
-📚 ELKASARI DSP S3 – Documentation & Downloads
+---
 
-Resource| Description
-📖 "Panduan & Skema Wiring" (https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html)| Dokumentasi lengkap, panduan instalasi, dan skema koneksi hardware.
-💾 "Download Firmware" (https://github.com/erul46/Elkasari-DSP-DLMS/tree/main)| Source code dan firmware ELKASARI DSP S3.
-⚡ "Web Flasher" (https://erul46.github.io/EDSP32S3/flasher.html)| Instalasi atau flashing firmware langsung melalui browser.
+📚 ELKASARI DSP S3
+
+Documentation & Downloads
+
+Akses dokumentasi, firmware, dan alat instalasi ELKASARI DSP S3 melalui tautan berikut.
+
+📖 1. Panduan & Skema Wiring
+
+Dokumentasi hardware, konfigurasi pin GPIO, dan panduan instalasi.
+
+👉 "Buka Panduan Lengkap" (https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html)
+
+💾 2. Firmware & Source Code
+
+Repository firmware ELKASARI DSP S3.
+
+👉 "Download Firmware" (https://github.com/erul46/Elkasari-DSP-DLMS/tree/main)
+
+⚡ 3. Web Flasher
+
+Instalasi dan flashing firmware langsung melalui browser tanpa aplikasi tambahan.
+
+👉 "Buka Web Flasher" (https://erul46.github.io/EDSP32S3/flasher.html)
 
 ---
 
-ELKASARI DSP S3
-Digital Loudspeaker Management System · 2 Input / 4 Output
+<p align="center">
+  <b>ELKASARI DSP S3</b><br>
+  Digital Loudspeaker Management System<br>
+  <sub>2 INPUT · 4 OUTPUT</sub>
+</p>
 
 ## 📱 Cara Menggunakan Web Dashboard
 
