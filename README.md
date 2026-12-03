@@ -103,6 +103,7 @@ Project ini menggunakan board **ESP32-S3** dengan arsitektur *Shared I2S Clock* 
 > 📖 **Panduan Lengkap & Skema Wiring:**  
 > Lihat dokumentasi lengkap di 👉 **[Panduan & Skema Wiring ELKASARI DSP S3](https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html)**
 > Download 👉 **[Firmware ELKASARI DSP S3](https://github.com/erul46/Elkasari-DSP-DLMS/tree/main)**
+> **[Web Flasher] (https://erul46.github.io/EDSP32S3/flasher.html)**
 ---
 
 ## 📱 Cara Menggunakan Web Dashboard
