@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELKASARI DSP S3 — Web Flasher (ESP32-S3 N16R8)</title>
+<meta name="theme-color" content="#080a0f">
+<link rel="icon" href="./dlms240-192.png">
+<style>
+  :root {
+    --bg: #080a0f;
+    --panel: #10151f;
+    --panel2: #161d2b;
+    --subbox: #070b13;
+    --line: #1e293b;
+    --line-light: #2c3a50;
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.35);
+    --mint: #3ee89a;
+    --amber: #ffc94a;
+    --red: #ff3366;
+    --text: #e2e8f0;
+    --textdim: #7b8ea4;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 12px 40px;
+  }
+
+  /* HEADER AURORA */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .brand-title {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 20px; font-weight: 850; letter-spacing: -0.03em; margin: 0;
+    background: linear-gradient(90deg, #4285f4, #9b51e0, #ec4899, #ffb703, #00e5ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand-sub { font-size: 10px; color: var(--textdim); margin-top: 2px; }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    text-decoration: none; font-size: 10px; font-weight: 800;
+    padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--line-light); background: var(--panel2); color: var(--text);
+  }
+  .nav-btn.primary { background: var(--cyan); color: #03070d; border-color: var(--cyan); }
+
+  /* WARNING / GUIDE BANNER */
+  .banner {
+    background: rgba(255, 201, 74, 0.1);
+    border: 1px solid rgba(255, 201, 74, 0.45);
+    color: var(--amber);
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 10.5px; line-height: 1.55; margin-bottom: 12px;
+  }
+  .banner.err {
+    background: rgba(255, 51, 102, 0.12);
+    border-color: var(--red); color: var(--red);
+  }
+
+  /* CARD & TABS */
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    min-width: 0; max-width: 100%; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--subbox); padding: 4px; border-radius: 9px;
+    border: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 9px 6px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--textdim);
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    cursor: pointer; text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--panel2); border-color: var(--cyan); color: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .subbox {
+    background: var(--subbox); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px; margin-bottom: 10px;
+    min-width: 0; max-width: 100%;
+  }
+  .lbl {
+    display: block; font-size: 9.5px; font-weight: 800;
+    color: var(--mint); margin-bottom: 6px; letter-spacing: .05em;
+  }
+  .sel, .inp-file {
+    width: 100%; max-width: 100%; min-width: 0;
+    background: var(--panel2); color: var(--text);
+    border: 1px solid var(--line-light); border-radius: 6px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 11px;
+    outline: none;
+  }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+  .part-row {
+    display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: center;
+    padding: 6px 0; border-bottom: 1px dashed var(--line);
+    font-size: 10.5px;
+  }
+  .part-row > * { min-width: 0; }
+  .part-row code {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    white-space: normal;
+    line-height: 1.4;
+  }
+  .part-row:last-child { border-bottom: none; }
+  .addr-pill {
+    font-size: 10px; font-weight: 900; text-align: center;
+    padding: 4px 6px; border-radius: 5px;
+    background: var(--panel2); border: 1px solid var(--cyan); color: var(--cyan);
+  }
+
+  .chk-row {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 10.5px; line-height: 1.45; cursor: pointer;
+    padding: 8px 10px; border-radius: 8px;
+    background: rgba(255, 51, 102, 0.08);
+    border: 1px solid rgba(255, 51, 102, 0.35);
+    margin-bottom: 12px;
+  }
+  .chk-row input { margin-top: 2px; accent-color: var(--red); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 14px; border-radius: 8px;
+    border: 1px solid var(--line-light);
+    background: linear-gradient(180deg, #182232 0%, #0d1420 100%);
+    color: var(--text); font-family: var(--mono); font-size: 11px; font-weight: 900;
+    cursor: pointer; transition: transform .1s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--cyan); border-color: var(--cyan); color: #03070d; }
+  .btn.mint { background: var(--mint); border-color: var(--mint); color: #03070d; }
+  .btn.danger { background: rgba(255, 51, 102, 0.16); border-color: var(--red); color: var(--red); }
+  .btn-full { width: 100%; font-size: 12px; padding: 13px; }
+
+  /* PROGRESS & TERMINAL */
+  .prog-wrap { margin-top: 12px; display: none; }
+  .prog-top { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; margin-bottom: 5px; }
+  .prog-bg {
+    height: 12px; background: var(--subbox); border: 1px solid var(--line-light);
+    border-radius: 6px; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--mint));
+    transition: width 0.15s linear;
+  }
+
+  .term-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .badge {
+    font-size: 9px; font-weight: 900; padding: 3px 8px; border-radius: 4px;
+    background: var(--subbox); border: 1px solid var(--line-light); color: var(--textdim);
+  }
+  .badge.ok { border-color: var(--mint); color: var(--mint); }
+  .badge.busy { border-color: var(--amber); color: var(--amber); }
+  .badge.err { border-color: var(--red); color: var(--red); }
+
+  #terminal {
+    background: #04060a; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; height: 240px; overflow-y: auto;
+    font-size: 11px; line-height: 1.5; color: #cbd5e1;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .log-info { color: #94a3b8; }
+  .log-ok { color: #3ee89a; }
+  .log-warn { color: #ffc94a; }
+  .log-err { color: #ff3366; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="brand-title">elkasari audio</div>
+      <div class="brand-sub">WEB FLASHER &bull; ESP32-S3 N16R8 (16MB FLASH / OPI PSRAM)</div>
+    </div>
+    <div class="nav-links">
+      <a class="nav-btn" href="https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html" target="_blank">SKEMA WIRING</a>
+      <a class="nav-btn primary" href="./indexGR.html">BUKA DASHBOARD BLE</a>
+    </div>
+  </header>
+
+  <div id="browserWarn" class="banner err" style="display:none;">
+    Browser Anda tidak mendukung <b>Web Serial API</b>. Gunakan <b>Google Chrome</b> atau <b>Microsoft Edge</b> versi terbaru di PC/Laptop (Windows / macOS / Linux) melalui halaman HTTPS.
+  </div>
+
+  <div class="banner">
+    <b>PETUNJUK ESP32-S3 N16R8:</b> Sambungkan kabel data USB-C ke port <b>UART/COM</b> (atau <b>USB OTG</b>). Jika proses koneksi macet di <i>"Connecting..."</i>, tahan tombol <b>BOOT</b>, tekan &amp; lepas <b>RST</b>, lalu lepas <b>BOOT</b>.
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="online">1. FLASH ONLINE</button>
+      <button class="tab-btn" data-tab="local">2. FILE .BIN LOKAL</button>
+      <button class="tab-btn" data-tab="monitor">3. SERIAL MONITOR</button>
+    </div>
+
+    <!-- PENGATURAN KECEPATAN SERIAL (UNTUK FLASHER) -->
+    <div id="flashSettingsRow" class="grid2" style="margin-bottom:10px;">
+      <div class="subbox" style="margin:0;">
+        <label class="lbl" for="baudSel">KECEPATAN BAUD FLASH</label>
+        <select id="baudSel" class="sel">
+          <option value="460800" selected>460800 bps (Stabil &amp; Aman)</option>
+          <option value="921600">921600 bps (Cepat)</option>
+          <option value="115200">115200 bps (Paling Kompatibel)</option>
+        </select>
+      </div>
+      <div class="subbox" style="margin:0;">
+        <label class="lbl">MODE FLASH &amp; PSRAM</label>
+        <div style="font-size:10.5px; color:var(--text); padding:7px 2px;">
+          Auto-Keep Header <span style="color:var(--cyan);">(16MB / OPI)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: FLASH ONLINE (GITHUB PAGES) -->
+    <div id="tab-online" class="section active">
+      <div class="subbox">
+        <label class="lbl" for="onlineModeSel">PILIH JENIS INSTALASI FIRMWARE</label>
+        <select id="onlineModeSel" class="sel" style="margin-bottom:10px;">
+          <option value="full3" selected>Instalasi Lengkap — 3 Bagian Non-Merged (Board Baru)</option>
+          <option value="appOnly">Update Aplikasi Saja — 0x10000 (Lisensi &amp; Preset Aman)</option>
+        </select>
+
+        <div id="onlinePartsPreview">
+          <div class="part-row"><span class="addr-pill">0x0</span><span><code>./firmware/elkasari_dsp_v5.6.cpp.bootloader.bin</code></span></div>
+          <div class="part-row"><span class="addr-pill">0x8000</span><span><code>./firmware/elkasari_dsp_v5.6.cpp.partitions.bin</code></span></div>
+          <div class="part-row"><span class="addr-pill">0x10000</span><span><code>./firmware/elkasari_dsp_v5.6.cpp.bin</code></span></div>
+        </div>
+      </div>
+
+      <label class="chk-row">
+        <input type="checkbox" id="eraseAllOnline">
+        <span><b>Hapus Seluruh Flash 16MB (Erase All)</b><br><span style="color:var(--textdim); font-size:9.5px;">Biarkan TIDAK dicentang agar memori Lisensi &amp; Preset (NVS) tidak terhapus saat update!</span></span>
+      </label>
+
+      <button class="btn primary btn-full" id="btnFlashOnline">CONNECT USB &amp; FLASH FIRMWARE</button>
+    </div>
+
+    <!-- TAB 2: FLASH FILE LOKAL (.BIN ARDUINODROID / CUSTOM) -->
+    <div id="tab-local" class="section">
+      <div class="subbox">
+        <label class="lbl" for="localTypeSel">FORMAT FILE LOKAL</label>
+        <select id="localTypeSel" class="sel" style="margin-bottom:10px;">
+          <option value="parts3" selected>3–4 File Non-Merged (Output ArduinoDroid / ESP-IDF)</option>
+          <option value="merged1">1 File Merged Binary (Flash di 0x0)</option>
+        </select>
+
+        <div id="localPartsBox">
+          <div class="part-row">
+            <span class="addr-pill">0x0</span>
+            <div>
+              <div style="font-size:9.5px; color:var(--textdim); margin-bottom:4px;">Bootloader (<code>*.bootloader.bin</code>)</div>
+              <input type="file" id="fileBoot" class="inp-file" accept=".bin">
+            </div>
+          </div>
+          <div class="part-row">
+            <span class="addr-pill">0x8000</span>
+            <div>
+              <div style="font-size:9.5px; color:var(--textdim); margin-bottom:4px;">Partitions (<code>*.partitions.bin</code>)</div>
+              <input type="file" id="filePart" class="inp-file" accept=".bin">
+            </div>
+          </div>
+          <div class="part-row">
+            <span class="addr-pill" style="border-color:var(--textdim); color:var(--textdim);">0xe000</span>
+            <div>
+              <div style="font-size:9.5px; color:var(--textdim); margin-bottom:4px;">Opsional: <code>boot_app0.bin</code> (Kosongkan jika hanya 3 file)</div>
+              <input type="file" id="fileOta" class="inp-file" accept=".bin">
+            </div>
+          </div>
+          <div class="part-row">
+            <span class="addr-pill">0x10000</span>
+            <div>
+              <div style="font-size:9.5px; color:var(--textdim); margin-bottom:4px;">App Utama (<code>*.ino.bin</code>)</div>
+              <input type="file" id="fileApp" class="inp-file" accept=".bin">
+            </div>
+          </div>
+          <div style="font-size:9.5px; color:var(--mint); margin-top:6px;">
+            Tips: Untuk update aplikasi saja, cukup isi file App (0x10000) dan kosongkan yang lain.
+          </div>
+        </div>
+
+        <div id="localMergedBox" style="display:none;">
+          <div class="part-row">
+            <span class="addr-pill">0x0</span>
+            <div>
+              <div style="font-size:9.5px; color:var(--textdim); margin-bottom:4px;">File Merged Binary (<code>*.merged.bin</code>)</div>
+              <input type="file" id="fileMerged" class="inp-file" accept=".bin">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <label class="chk-row">
+        <input type="checkbox" id="eraseAllLocal">
+        <span><b>Hapus Seluruh Flash 16MB (Erase All)</b><br><span style="color:var(--textdim); font-size:9.5px;">Biarkan TIDAK dicentang untuk menjaga NVS Lisensi &amp; Preset tetap aman.</span></span>
+      </label>
+
+      <button class="btn mint btn-full" id="btnFlashLocal">CONNECT USB &amp; FLASH FILE LOKAL</button>
+    </div>
+
+    <!-- TAB 3: SERIAL MONITOR -->
+    <div id="tab-monitor" class="section">
+      <div class="subbox" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:10px; font-weight:800; color:var(--mint);">BAUD: 115200</span>
+        <button class="btn primary" id="btnMonConnect" style="padding:8px 12px;">CONNECT MONITOR</button>
+        <button class="btn danger" id="btnMonDisconnect" disabled style="padding:8px 12px;">DISCONNECT</button>
+        <button class="btn" id="btnMonReset" disabled style="padding:8px 12px;">RESET ESP32-S3</button>
+      </div>
+      <div style="font-size:10px; color:var(--textdim); margin-bottom:6px;">
+        Gunakan Serial Monitor ini setelah flash untuk melihat status boot, PSRAM, atau Device ID dari port USB.
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="prog-wrap" id="progWrap">
+      <div class="prog-top">
+        <span id="progLabel" style="color:var(--cyan);">MEMPERSIAPKAN...</span>
+        <span id="progPct" style="color:var(--amber);">0%</span>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div class="card">
+    <div class="term-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:10.5px; font-weight:900; color:var(--mint);">TERMINAL LOG</span>
+        <span class="badge" id="statusBadge">IDLE</span>
+      </div>
+      <button class="btn" id="btnClearLog" style="padding:4px 10px; font-size:9.5px;">BERSIHKAN LOG</button>
+    </div>
+    <div id="terminal"></div>
+  </div>
+</div>
+
+<script type="module">
+  const ONLINE_PARTS = [
+    { name: 'Bootloader (0x0)',    url: './firmware/elkasari_dsp_v5.6.cpp.bootloader.bin', address: 0x0 },
+    { name: 'Partitions (0x8000)', url: './firmware/elkasari_dsp_v5.6.cpp.partitions.bin', address: 0x8000 },
+    { name: 'DSP App (0x10000)',   url: './firmware/elkasari_dsp_v5.6.cpp.bin',            address: 0x10000 }
+  ];
+
+  const terminalEl = document.getElementById('terminal');
+  const statusBadge = document.getElementById('statusBadge');
+  const progWrap = document.getElementById('progWrap');
+  const progLabel = document.getElementById('progLabel');
+  const progPct = document.getElementById('progPct');
+  const progFill = document.getElementById('progFill');
+  const flashSettingsRow = document.getElementById('flashSettingsRow');
+
+  if (!('serial' in navigator)) {
+    document.getElementById('browserWarn').style.display = 'block';
+  }
+
+  function log(msg, cls = 'log-info') {
+    const div = document.createElement('div');
+    div.className = cls;
+    const t = new Date().toLocaleTimeString('id-ID', { hour12: false });
+    div.textContent = `[${t}] ${msg}`;
+    terminalEl.appendChild(div);
+    terminalEl.scrollTop = terminalEl.scrollHeight;
+  }
+
+  function logRaw(text) {
+    const span = document.createElement('span');
+    span.className = 'log-ok';
+    span.textContent = text;
+    terminalEl.appendChild(span);
+    if (terminalEl.childNodes.length > 1500) {
+      while (terminalEl.childNodes.length > 1000) terminalEl.removeChild(terminalEl.firstChild);
+    }
+    terminalEl.scrollTop = terminalEl.scrollHeight;
+  }
+
+  function setStatus(text, type = '') {
+    statusBadge.textContent = text;
+    statusBadge.className = 'badge' + (type ? ' ' + type : '');
+  }
+
+  function setProgress(pct, text) {
+    progWrap.style.display = 'block';
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    progFill.style.width = clamped + '%';
+    progPct.textContent = clamped + '%';
+    if (text) progLabel.textContent = text;
+  }
+
+  let busy = false;
+  let esptoolLib = null;
+
+  async function getEsptool() {
+    if (esptoolLib) return esptoolLib;
+    log('Memuat library resmi esptool-js...');
+    try {
+      esptoolLib = await import('https://unpkg.com/esptool-js@0.5.7/bundle.js');
+    } catch (e) {
+      log('Fallback ke CDN jsDelivr...', 'log-warn');
+      esptoolLib = await import('https://cdn.jsdelivr.net/npm/esptool-js@0.5.7/bundle.js');
+    }
+    return esptoolLib;
+  }
+
+  // --- SWITCH TABS ---
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (busy) { log('Tunggu proses flashing selesai dulu.', 'log-warn'); return; }
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + target));
+      flashSettingsRow.style.display = (target === 'monitor') ? 'none' : 'grid';
+    });
+  });
+
+  document.getElementById('onlineModeSel').addEventListener('change', (e) => {
+    const box = document.getElementById('onlinePartsPreview');
+    const list = (e.target.value === 'appOnly') ? [ONLINE_PARTS[2]] : ONLINE_PARTS;
+    box.innerHTML = list.map(p =>
+      `<div class="part-row"><span class="addr-pill">0x${p.address.toString(16)}</span><span><code>${p.url}</code></span></div>`
+    ).join('');
+  });
+
+  document.getElementById('localTypeSel').addEventListener('change', (e) => {
+    const isMerged = (e.target.value === 'merged1');
+    document.getElementById('localPartsBox').style.display = isMerged ? 'none' : 'block';
+    document.getElementById('localMergedBox').style.display = isMerged ? 'block' : 'none';
+  });
+
+  document.getElementById('btnClearLog').addEventListener('click', () => { terminalEl.innerHTML = ''; });
+
+  // --- FLASH CORE ---
+  async function executeFlash(fileArray, eraseAll) {
+    if (!('serial' in navigator)) {
+      log('Browser tidak mendukung Web Serial API. Gunakan Chrome/Edge di PC.', 'log-err');
+      return;
+    }
+    if (busy) return;
+    if (monPort) await stopMonitor();
+
+    busy = true;
+    document.getElementById('btnFlashOnline').disabled = true;
+    document.getElementById('btnFlashLocal').disabled = true;
+    setStatus('CONNECTING', 'busy');
+    setProgress(2, 'MEMILIH PORT USB...');
+
+    let transport = null;
+    try {
+      const { ESPLoader, Transport } = await getEsptool();
+      const port = await navigator.serial.requestPort({});
+      const baudrate = parseInt(document.getElementById('baudSel').value, 10) || 460800;
+
+      transport = new Transport(port, true);
+      let lineBuf = '';
+      const espTerminal = {
+        clean() {},
+        writeLine(data) { log(String(data), 'log-info'); },
+        write(data) {
+          lineBuf += String(data);
+          if (lineBuf.includes('\n')) {
+            const lines = lineBuf.split('\n');
+            lineBuf = lines.pop();
+            lines.forEach(l => { if (l.trim()) log(l.trimEnd(), 'log-info'); });
+          }
+        }
+      };
+
+      const esploader = new ESPLoader({
+        transport,
+        baudrate,
+        romBaudrate: 115200,
+        terminal: espTerminal
+      });
+
+      setProgress(10, 'MENGHUBUNGKAN KE ESP32-S3...');
+      log(`Menghubungkan ke chip pada ${baudrate} bps...`);
+      const chip = await esploader.main();
+      log(`Chip terdeteksi: ${chip}`, 'log-ok');
+
+      if (!String(chip).toUpperCase().includes('ESP32-S3')) {
+        log(`PERINGATAN: Board terdeteksi sebagai ${chip}, bukan ESP32-S3!`, 'log-warn');
+      }
+
+      try {
+        const fSize = await esploader.detectFlashSize();
+        if (fSize) log(`Kapasitas Flash terdeteksi: ${fSize}`, 'log-ok');
+      } catch (e) {}
+
+      if (eraseAll) {
+        log('Erase All aktif — seluruh Flash 16MB akan dihapus (tunggu 15–25 detik)...', 'log-warn');
+        setProgress(15, 'MENGHAPUS SELURUH FLASH 16MB...');
+      }
+
+      const totalBytes = fileArray.reduce((acc, f) => acc + f.data.length, 0);
+      const writtenBefore = new Array(fileArray.length).fill(0);
+      for (let i = 1; i < fileArray.length; i++) {
+        writtenBefore[i] = writtenBefore[i - 1] + fileArray[i - 1].data.length;
+      }
+
+      setStatus('FLASHING', 'busy');
+      await esploader.writeFlash({
+        fileArray: fileArray.map(f => ({ data: f.data, address: f.address })),
+        flashSize: 'keep',
+        flashMode: 'keep',
+        flashFreq: 'keep',
+        eraseAll: !!eraseAll,
+        compress: true,
+        reportProgress: (fileIndex, written, total) => {
+          const done = writtenBefore[fileIndex] + written;
+          const pct = 18 + (done / Math.max(1, totalBytes)) * 80;
+          const label = fileArray[fileIndex].label || `BAGIAN ${fileIndex + 1}`;
+          setProgress(pct, `MENULIS ${label} (${Math.round((written / Math.max(1, total)) * 100)}%)`);
+        }
+      });
+
+      setProgress(99, 'RESET BOARD ESP32-S3...');
+      try { await esploader.after(); } catch (e) {}
+      setProgress(100, 'FLASH SELESAI!');
+      setStatus('SUCCESS', 'ok');
+      log('SELESAI! Firmware ELKASARI DSP S3 berhasil di-flash. Silakan tekan RST jika board belum restart.', 'log-ok');
+    } catch (err) {
+      setStatus('GAGAL', 'err');
+      setProgress(0, 'GAGAL');
+      log(`ERROR: ${err && err.message ? err.message : err}`, 'log-err');
+      if (String(err).includes('Failed to connect')) {
+        log('Tips: Tahan tombol BOOT, tekan & lepas RST, lalu lepas BOOT sebelum klik Flash.', 'log-warn');
+      }
+    } finally {
+      if (transport) {
+        try { await transport.disconnect(); } catch (e) {}
+      }
+      busy = false;
+      document.getElementById('btnFlashOnline').disabled = false;
+      document.getElementById('btnFlashLocal').disabled = false;
+    }
+  }
+
+  // --- HANDLER FLASH ONLINE ---
+  document.getElementById('btnFlashOnline').addEventListener('click', async () => {
+    const mode = document.getElementById('onlineModeSel').value;
+    const eraseAll = document.getElementById('eraseAllOnline').checked;
+    const targets = (mode === 'appOnly') ? [ONLINE_PARTS[2]] : ONLINE_PARTS;
+
+    try {
+      setStatus('DOWNLOADING', 'busy');
+      setProgress(3, 'MENGUNDUH FIRMWARE...');
+      const fileArray = [];
+      for (const part of targets) {
+        log(`Mengunduh ${part.url}...`);
+        const res = await fetch(part.url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Gagal mengunduh ${part.url} (HTTP ${res.status})`);
+        const u8 = new Uint8Array(await res.arrayBuffer());
+        log(`Siap: ${part.name} — ${(u8.length / 1024).toFixed(1)} KB`, 'log-ok');
+        fileArray.push({ data: u8, address: part.address, label: part.name });
+      }
+      await executeFlash(fileArray, eraseAll);
+    } catch (err) {
+      setStatus('GAGAL', 'err');
+      progWrap.style.display = 'none';
+      log(`ERROR UNDUH: ${err.message}`, 'log-err');
+    }
+  });
+
+  // --- HANDLER FLASH LOKAL ---
+  async function readFileAsU8(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return null;
+    return { name: file.name, data: new Uint8Array(await file.arrayBuffer()) };
+  }
+
+  document.getElementById('btnFlashLocal').addEventListener('click', async () => {
+    const type = document.getElementById('localTypeSel').value;
+    const eraseAll = document.getElementById('eraseAllLocal').checked;
+    const fileArray = [];
+
+    if (type === 'merged1') {
+      const m = await readFileAsU8(document.getElementById('fileMerged'));
+      if (!m) { log('Pilih file merged .bin terlebih dahulu.', 'log-warn'); return; }
+      fileArray.push({ data: m.data, address: 0x0, label: `MERGED (${m.name})` });
+    } else {
+      const b = await readFileAsU8(document.getElementById('fileBoot'));
+      const p = await readFileAsU8(document.getElementById('filePart'));
+      const o = await readFileAsU8(document.getElementById('fileOta'));
+      const a = await readFileAsU8(document.getElementById('fileApp'));
+
+      if (b) fileArray.push({ data: b.data, address: 0x0, label: 'BOOTLOADER' });
+      if (p) fileArray.push({ data: p.data, address: 0x8000, label: 'PARTITIONS' });
+      if (o) fileArray.push({ data: o.data, address: 0xe000, label: 'BOOT_APP0' });
+      if (a) fileArray.push({ data: a.data, address: 0x10000, label: 'APP' });
+
+      if (fileArray.length === 0) {
+        log('Pilih minimal 1 file .bin (misal 3 file lengkap, atau file App 0x10000 saja).', 'log-warn');
+        return;
+      }
+    }
+
+    fileArray.forEach(f => log(`File lokal siap: ${f.label} @ 0x${f.address.toString(16)} (${(f.data.length / 1024).toFixed(1)} KB)`));
+    await executeFlash(fileArray, eraseAll);
+  });
+
+  // --- SERIAL MONITOR ---
+  let monPort = null, monReader = null, monKeepReading = false;
+
+  async function stopMonitor() {
+    monKeepReading = false;
+    try { if (monReader) await monReader.cancel(); } catch (e) {}
+    try { if (monPort) await monPort.close(); } catch (e) {}
+    monReader = null; monPort = null;
+    document.getElementById('btnMonConnect').disabled = false;
+    document.getElementById('btnMonDisconnect').disabled = true;
+    document.getElementById('btnMonReset').disabled = true;
+    setStatus('IDLE');
+    log('Serial Monitor ditutup.', 'log-warn');
+  }
+
+  document.getElementById('btnMonConnect').addEventListener('click', async () => {
+    if (!('serial' in navigator)) { log('Web Serial tidak didukung.', 'log-err'); return; }
+    if (busy) return;
+    try {
+      monPort = await navigator.serial.requestPort({});
+      await monPort.open({ baudRate: 115200 });
+      monKeepReading = true;
+      document.getElementById('btnMonConnect').disabled = true;
+      document.getElementById('btnMonDisconnect').disabled = false;
+      document.getElementById('btnMonReset').disabled = false;
+      setStatus('MONITORING', 'ok');
+      log('Serial Monitor terhubung @ 115200 bps.', 'log-ok');
+
+      const decoder = new TextDecoder();
+      monReader = monPort.readable.getReader();
+      (async () => {
+        while (monKeepReading && monPort && monPort.readable) {
+          try {
+            const { value, done } = await monReader.read();
+            if (done) break;
+            if (value) logRaw(decoder.decode(value, { stream: true }));
+          } catch (e) { break; }
+        }
+      })();
+    } catch (err) {
+      log(`Gagal buka monitor: ${err.message}`, 'log-err');
+      await stopMonitor();
+    }
+  });
+
+  document.getElementById('btnMonDisconnect').addEventListener('click', stopMonitor);
+
+  document.getElementById('btnMonReset').addEventListener('click', async () => {
+    if (!monPort) return;
+    try {
+      await monPort.setSignals({ dataTerminalReady: false, requestToSend: true });
+      await new Promise(r => setTimeout(r, 120));
+      await monPort.setSignals({ dataTerminalReady: false, requestToSend: false });
+      log('Sinyal Reset dikirim ke ESP32-S3.', 'log-warn');
+    } catch (e) {
+      log('Reset gagal: ' + e.message, 'log-err');
+    }
+  });
+
+  log('ELKASARI Web Flasher siap. Target: ESP32-S3 N16R8 (16MB / OPI PSRAM).', 'log-ok');
+</script>
+</body>
+</html>
+
