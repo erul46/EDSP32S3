@@ -100,11 +100,17 @@ Project ini menggunakan board **ESP32-S3** dengan arsitektur *Shared I2S Clock* 
 | **Rotary Encoder** | Kontrol Lokal | `CLK = GPIO 5` \| `DT = GPIO 6` \| `SW = GPIO 7` |
 | **Tombol Fisik** | Back & Mute | `BACK = GPIO 1` \| `MUTE = GPIO 2` |
 
-> 📖 **Panduan Lengkap & Skema Wiring:**  
-> Lihat dokumentasi lengkap di 👉 **[Panduan & Skema Wiring ELKASARI DSP S3](https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html)**
-> Download 👉 **[Firmware ELKASARI DSP S3](https://github.com/erul46/Elkasari-DSP-DLMS/tree/main)**
-> **[Web Flasher] (https://erul46.github.io/EDSP32S3/flasher.html)**
+📚 ELKASARI DSP S3 – Documentation & Downloads
+
+Resource| Description
+📖 "Panduan & Skema Wiring" (https://erul46.github.io/EDSP32S3/readme_elkasari_dsp.html)| Dokumentasi lengkap, panduan instalasi, dan skema koneksi hardware.
+💾 "Download Firmware" (https://github.com/erul46/Elkasari-DSP-DLMS/tree/main)| Source code dan firmware ELKASARI DSP S3.
+⚡ "Web Flasher" (https://erul46.github.io/EDSP32S3/flasher.html)| Instalasi atau flashing firmware langsung melalui browser.
+
 ---
+
+ELKASARI DSP S3
+Digital Loudspeaker Management System · 2 Input / 4 Output
 
 ## 📱 Cara Menggunakan Web Dashboard
 
