@@ -1,19 +1,25 @@
-const CACHE_NAME = 'elkasari-dsp-s3-v1';
+const CACHE_NAME = 'elkasari-dsp-s3-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './dlms240-192.png'
+  './dlms240-192.png',
+  './readme_elkasari_dsp.html',
+  './flasher.html',
+  './PCM1808.png',
+  './PCM5102A.png',
+  './ESP32S3_16_8.png',
+  './prototipe_elkasari_DSP_s3.png'
 ];
 
-// Install: pre-cache aset inti secara aman (tidak gagal meski salah satu nama file berbeda)
+// Install: pre-cache aset inti secara aman
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
         CORE_ASSETS.map((url) =>
-          fetch(url, { cache: 'no-cache' })
+          fetch(url, { cache: 'reload' })
             .then((res) => (res && res.ok ? cache.put(url, res) : null))
             .catch(() => null)
         )
@@ -33,13 +39,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch: Network-First untuk same-origin agar update otomatis saat online,
-// lalu fallback ke cache lokal saat berada di lapangan tanpa sinyal internet.
+// Fetch: Network-First untuk same-origin http/https (aman untuk blob: audio & export JSON)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return;
 
   const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
